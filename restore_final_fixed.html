@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RESTORE | Premium AutoBody & Paint Correction</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;600;800&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#050507;--bg2:#0c0c10;--accent:#00c8ff;--accent2:#0057ff;--gold:#c9a84c;
+  --text:#ffffff;--muted:#5a6374;--card:rgba(14,14,20,0.9);--border:rgba(0,200,255,0.1);
+  --shadow:rgba(0,200,255,0.15);--font-d:'Bebas Neue',sans-serif;
+  --font-h:'Rajdhani',sans-serif;--font-b:'Inter',sans-serif;
+  --ease:cubic-bezier(0.16,1,0.3,1);--ease2:cubic-bezier(0.4,0,0.2,1);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:var(--font-b);overflow-x:hidden;cursor:none;}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:3px;}::-webkit-scrollbar-track{background:#000;}::-webkit-scrollbar-thumb{background:var(--accent);}
+
+/* CURSOR */
+#cd,#cr{position:fixed;border-radius:50%;pointer-events:none;z-index:99999;transform:translate(-50%,-50%);will-change:transform;}
+#cd{width:7px;height:7px;background:var(--accent);transition:transform .15s,background .2s;}
+#cr{width:36px;height:36px;border:1px solid rgba(0,200,255,0.45);transition:width .35s var(--ease),height .35s var(--ease),opacity .3s;}
+body.hov #cd{transform:translate(-50%,-50%) scale(2.2);background:#fff;}
+body.hov #cr{width:58px;height:58px;border-color:var(--accent);}
+@media (hover: none) and (pointer: coarse) {
+    * { cursor: auto !important; }
+    #cd, #cr { display: none !important; }
+}
+
+/* LOADER */
+#loader{position:fixed;inset:0;background:var(--bg);z-index:99998;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:36px;transition:opacity .9s var(--ease),visibility .9s;}
+#loader.out{opacity:0;visibility:hidden;}
+.ld-word{font-family:var(--font-d);font-size:clamp(5rem,14vw,11rem);letter-spacing:16px;color:transparent;-webkit-text-stroke:1px rgba(0,200,255,0.25);position:relative;overflow:hidden;}
+.ld-word::after{content:'RESTORE';position:absolute;inset:0;color:var(--accent);clip-path:inset(0 100% 0 0);animation:rvl 2s var(--ease) .4s forwards;}
+.ld-bar{width:260px;height:1px;background:rgba(255,255,255,0.06);overflow:hidden;position:relative;}
+.ld-bar::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,var(--accent),transparent);transform:translateX(-100%);animation:scan 1.9s ease .4s forwards;}
+.ld-pct{font-family:var(--font-h);font-size:.8rem;letter-spacing:5px;color:var(--muted);}
+@keyframes rvl{to{clip-path:inset(0 0% 0 0);}}
+@keyframes scan{to{transform:translateX(100%);}}
+
+/* NAV */
+nav{position:fixed;top:0;width:100%;padding:26px 64px;display:flex;justify-content:space-between;align-items:center;z-index:1000;transition:padding .4s var(--ease),background .4s,border .4s;}
+nav.sc{background:rgba(5,5,7,0.94);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);padding:16px 64px;border-bottom:1px solid var(--border);}
+.nl{font-family:var(--font-d);font-size:1.9rem;letter-spacing:7px;color:#fff;text-decoration:none;}
+.nl em{color:var(--accent);font-style:normal;}
+.nlinks{display:flex;gap:34px;align-items:center;}
+.nlinks a{color:rgba(255,255,255,0.6);text-decoration:none;font-family:var(--font-h);font-size:.95rem;letter-spacing:2.5px;text-transform:uppercase;transition:color .3s;position:relative;}
+.nlinks a::after{content:'';position:absolute;bottom:-5px;left:0;width:0;height:1px;background:var(--accent);transition:width .35s var(--ease);}
+.nlinks a:hover{color:#fff;}.nlinks a:hover::after{width:100%;}
+.ncta{padding:9px 26px;border:1px solid var(--accent);color:var(--accent);font-family:var(--font-h);font-size:.9rem;letter-spacing:2.5px;text-transform:uppercase;text-decoration:none;transition:.3s;overflow:hidden;position:relative;}
+.ncta::before{content:'';position:absolute;inset:0;background:var(--accent);transform:translateX(-105%);transition:transform .4s var(--ease);}
+.ncta:hover{color:#000;}.ncta:hover::before{transform:translateX(0);}
+.ncta span{position:relative;}
+.hbg{display:none;flex-direction:column;gap:6px;padding:4px;}
+.hbg b{display:block;width:28px;height:1.5px;background:#fff;transition:.35s var(--ease);}
+.hbg.on b:nth-child(1){transform:translateY(7.5px) rotate(45deg);}
+.hbg.on b:nth-child(2){opacity:0;}
+.hbg.on b:nth-child(3){transform:translateY(-7.5px) rotate(-45deg);}
+.mob{display:none;position:fixed;inset:0;background:rgba(5,5,7,.97);backdrop-filter:blur(20px);z-index:1001;flex-direction:column;justify-content:center;align-items:center;gap:44px;opacity:0;transition:opacity .4s;}
+.mob.on{opacity:1;}
+.mob a{font-family:var(--font-d);font-size:3.2rem;letter-spacing:5px;color:#fff;text-decoration:none;transition:color .3s;}
+.mob a:hover{color:var(--accent);}
+
+/* HERO */
+#hero{height:100vh;position:relative;display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden;background:#050507;}
+.hbg-video{position:absolute;top:50%;left:50%;min-width:100%;min-height:100%;width:auto;height:auto;transform:translateX(-50%) translateY(-50%);z-index:1;object-fit:cover;opacity:0.5;}
+.hg{position:absolute;inset:0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.035'/%3E%3C/svg%3E");opacity:.3;pointer-events:none;z-index:2;}
+.hv{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 10%,rgba(5,5,7,0.95) 100%);z-index:3;}
+.hbot{position:absolute;bottom:0;left:0;width:100%;height:220px;background:linear-gradient(to bottom,transparent,var(--bg));z-index:4;}
+.hcon{position:relative;z-index:5;max-width:980px;padding:0 24px;}
+.heb{display:inline-flex;align-items:center;gap:14px;margin-bottom:36px;opacity:0;animation:fup .8s var(--ease) 2.7s forwards;}
+.hel{width:36px;height:1px;background:var(--accent);}
+.het{font-family:var(--font-h);font-size:.75rem;letter-spacing:5px;color:var(--accent);text-transform:uppercase;}
+.ht{font-family:var(--font-d);line-height:.9;letter-spacing:3px;margin-bottom:32px;text-shadow:0 10px 30px rgba(0,0,0,0.8);}
+.ht .ln{display:block;overflow:hidden;}
+.ht .ln s{display:block;opacity:0;transform:translateY(115%);animation:slup .9s var(--ease) forwards;text-decoration:none;}
+.ht .ln:nth-child(1) s{animation-delay:2.8s;font-size:clamp(4rem,11vw,9rem);}
+.ht .ln:nth-child(2) s{animation-delay:2.95s;font-size:clamp(2.6rem,7vw,5.8rem);color:transparent;-webkit-text-stroke:1px rgba(255,255,255,0.4);}
+.ht .ln:nth-child(3) s{animation-delay:3.1s;font-size:clamp(4rem,11vw,9rem);background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.hs{color:rgba(255,255,255,0.8);font-size:clamp(.9rem,1.8vw,1.1rem);line-height:1.85;max-width:500px;margin:0 auto 52px;letter-spacing:.5px;opacity:0;animation:fup .8s var(--ease) 3.25s forwards;}
+.ha{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;opacity:0;animation:fup .8s var(--ease) 3.45s forwards;}
+.bp{padding:15px 42px;background:var(--accent);color:#000;font-family:var(--font-h);font-size:.95rem;letter-spacing:3px;text-transform:uppercase;text-decoration:none;transition:.3s;position:relative;overflow:hidden;font-weight:600;}
+.bp::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.25),transparent);transform:translateX(-100%);transition:transform .55s;}
+.bp:hover{box-shadow:0 0 30px rgba(0,200,255,.35);}.bp:hover::after{transform:translateX(100%);}
+.bs{padding:15px 42px;border:1px solid rgba(255,255,255,.3);color:#fff;font-family:var(--font-h);font-size:.95rem;letter-spacing:3px;text-transform:uppercase;text-decoration:none;transition:.3s;}
+.bs:hover{border-color:var(--accent);color:var(--accent);}
+.hscr{position:absolute;bottom:38px;left:50%;transform:translateX(-50%);z-index:5;display:flex;flex-direction:column;align-items:center;gap:10px;opacity:0;animation:fup .8s var(--ease) 3.8s forwards;}
+.hscr span{font-family:var(--font-h);font-size:.68rem;letter-spacing:4px;color:var(--muted);text-transform:uppercase;}
+.scrl{width:1px;height:48px;background:linear-gradient(to bottom,var(--accent),transparent);animation:sp 2s ease-in-out infinite;}
+@keyframes sp{0%,100%{opacity:.25;transform:scaleY(1);}50%{opacity:1;transform:scaleY(1.35);}}
+@keyframes slup{to{opacity:1;transform:translateY(0);}}
+@keyframes fup{0%{opacity:0;transform:translateY(22px);}100%{opacity:1;transform:translateY(0);}}
+
+/* MARQUEE */
+.mq{padding:28px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border);overflow:hidden;background:rgba(0,200,255,.015);}
+.mqt{display:flex;gap:56px;animation:mqa 22s linear infinite;white-space:nowrap;}
+.mqi{font-family:var(--font-d);font-size:1.25rem;letter-spacing:6px;color:rgba(255,255,255,.2);display:flex;align-items:center;gap:56px;flex-shrink:0;}
+.mqi .dt{width:5px;height:5px;border-radius:50%;background:var(--accent);}
+@keyframes mqa{from{transform:translateX(0);}to{transform:translateX(-50%);}}
+
+/* SECTIONS */
+section{padding:120px 64px;}
+.stag{display:inline-flex;align-items:center;gap:12px;margin-bottom:18px;}
+.stagl{width:28px;height:1px;background:var(--accent);}
+.stagt{font-family:var(--font-h);font-size:.72rem;letter-spacing:5px;color:var(--accent);text-transform:uppercase;}
+.stitle{font-family:var(--font-d);font-size:clamp(3rem,7vw,6.2rem);letter-spacing:2px;line-height:.93;margin-bottom:14px;}
+.ssub{color:var(--muted);font-size:.95rem;line-height:1.85;max-width:440px;}
+
+/* SERVICES */
+#services{background:var(--bg2);}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:1px;background:rgba(0,200,255,.06);margin-top:76px;}
+.sc{background:var(--bg2);padding:48px 38px;position:relative;overflow:hidden;transition:background .4s;}
+.sc::before{content:'';position:absolute;top:0;left:0;width:2px;height:0;background:var(--accent);transition:height .5s var(--ease);}
+.sc:hover{background:rgba(0,200,255,.03);}.sc:hover::before{height:100%;}
+.scn{font-family:var(--font-d);font-size:4.5rem;color:rgba(0,200,255,.06);position:absolute;top:20px;right:26px;line-height:1;}
+.sic{width:50px;height:50px;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;margin-bottom:26px;transition:border-color .3s;}
+.sc:hover .sic{border-color:var(--accent);}
+.sic svg{width:22px;height:22px;stroke:var(--accent);fill:none;stroke-width:1.5;}
+.sname{font-family:var(--font-h);font-size:1.3rem;letter-spacing:2px;margin-bottom:12px;text-transform:uppercase;}
+.sdesc{color:var(--muted);font-size:.88rem;line-height:1.8;}
+.slink{display:inline-flex;align-items:center;gap:9px;margin-top:22px;font-family:var(--font-h);font-size:.8rem;letter-spacing:2px;color:var(--accent);text-decoration:none;text-transform:uppercase;transition:gap .3s;}
+.slink:hover{gap:16px;}
+.slink svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.5;}
+
+/* STATS */
+#stats{padding:90px 64px;background:var(--bg);}
+.statg{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border);border:1px solid var(--border);}
+.sti{background:var(--bg);padding:56px 36px;text-align:center;position:relative;overflow:hidden;}
+.sti::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(0,200,255,.05),transparent 65%);opacity:0;transition:opacity .4s;}
+.sti:hover::after{opacity:1;}
+.stn{font-family:var(--font-d);font-size:clamp(3.5rem,5.5vw,5rem);color:var(--accent);letter-spacing:2px;line-height:1;}
+.stl{font-family:var(--font-h);font-size:.75rem;letter-spacing:4px;color:var(--muted);text-transform:uppercase;margin-top:10px;}
+
+/* PROCESS */
+#process{background:var(--bg2);}
+.ph{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:78px;flex-wrap:wrap;gap:22px;}
+.psteps{display:grid;grid-template-columns:repeat(4,1fr);position:relative;}
+.psteps::before{content:'';position:absolute;top:35px;left:12.5%;width:75%;height:1px;background:linear-gradient(90deg,var(--accent),var(--accent2));z-index:0;opacity:.5;}
+.ps{position:relative;z-index:1;padding:0 18px;text-align:center;}
+.pci{width:70px;height:70px;border-radius:50%;border:1px solid var(--accent);display:flex;align-items:center;justify-content:center;margin:0 auto 26px;background:var(--bg2);transition:background .4s,box-shadow .4s;}
+.pci::after{content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);width:70px;height:70px;border-radius:50%;border:1px solid rgba(0,200,255,.1);transition:border-color .4s;}
+.ps:hover .pci{background:rgba(0,200,255,.08);box-shadow:0 0 28px rgba(0,200,255,.18);}
+.pnum{font-family:var(--font-d);font-size:1.5rem;color:var(--accent);}
+.ptitle{font-family:var(--font-h);font-size:.95rem;letter-spacing:2px;text-transform:uppercase;margin-bottom:8px;}
+.pdesc{color:var(--muted);font-size:.83rem;line-height:1.75;}
+
+/* GALLERY GRID - COMPLETELY FIXED HEIGHT COLLAPSE */
+#gallery{background:var(--bg);}
+.ggrid{display:grid;grid-template-columns:2fr 1fr 1fr;grid-template-rows:320px 320px;gap:8px;margin-top:56px;}
+.gi{position:relative;overflow:hidden;width:100%;height:100%;min-height:300px;background:#1a1a1a;} /* Added min-height to ensure it doesn't collapse */
+.gi:first-child{grid-row:span 2;}
+.gib{position:absolute;inset:0;background-size:cover;background-position:center;background-color:#111;transition:transform .8s var(--ease);filter:grayscale(20%);}
+.gi:hover .gib{transform:scale(1.05);filter:grayscale(0%);}
+
+/* 100% VALID UNSPLASH URLs - REPLACED WITH HIGHLY RELIABLE ONES */
+.g1{background-image:url('https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=1200&q=80');} /* Sports Car / Lambo style */
+.g2{background-image:url('https://images.unsplash.com/photo-1503375894314-476466114199?auto=format&fit=crop&w=800&q=80');} /* Red Car */
+.g3{background-image:url('https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=800&q=80');} /* Blue Car */
+.g4{background-image:url('https://images.unsplash.com/photo-1542282088-fe8426682b8f?auto=format&fit=crop&w=800&q=80');} /* Red Sports Car */
+.g5{background-image:url('https://images.unsplash.com/photo-1583121274602-3e2820c69888?auto=format&fit=crop&w=800&q=80');} /* Detail Car */
+
+.gov{position:absolute;inset:0;background:linear-gradient(to top,rgba(5,5,7,.95) 0%,transparent 60%);opacity:0;transition:opacity .4s;}
+.gi:hover .gov{opacity:1;}
+.ginf{position:absolute;bottom:22px;left:22px;transform:translateY(10px);opacity:0;transition:all .4s var(--ease);}
+.gi:hover .ginf{opacity:1;transform:translateY(0);}
+.gt{font-family:var(--font-h);font-size:.75rem;letter-spacing:3px;color:var(--accent);text-transform:uppercase;margin-bottom:3px;}
+.gtt{font-family:var(--font-h);font-size:1.1rem;letter-spacing:1px;color:#fff;}
+
+/* TESTIMONIALS */
+#testimonials{background:var(--bg2);padding:120px 64px;}
+.tgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:76px;}
+.tc{background:var(--bg);border:1px solid var(--border);padding:38px;position:relative;overflow:hidden;transition:border-color .4s,transform .4s var(--ease);}
+.tc::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--accent),transparent);opacity:0;transition:opacity .4s;}
+.tc:hover{border-color:rgba(0,200,255,.28);transform:translateY(-5px);}
+.tc:hover::before{opacity:1;}
+.tst{display:flex;gap:3px;margin-bottom:18px;}
+.tst svg{width:13px;height:13px;fill:var(--gold);}
+.ttxt{color:rgba(255,255,255,.65);font-size:.92rem;line-height:1.85;margin-bottom:26px;font-style:italic;}
+.tau{display:flex;align-items:center;gap:13px;}
+.tav{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-family:var(--font-d);font-size:1.05rem;color:#000;flex-shrink:0;}
+.tan{font-family:var(--font-h);font-size:.9rem;letter-spacing:1px;}
+.tav2{font-size:.78rem;color:var(--muted);}
+
+/* CONTACT */
+#contact{background:var(--bg);position:relative;overflow:hidden;}
+.cbg{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.015) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.015) 1px,transparent 1px);background-size:44px 44px;}
+.cbg::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 70% 50% at 50% 50%,rgba(0,87,255,.04),transparent);}
+.cgrid{display:grid;grid-template-columns:1fr 1fr;gap:80px;position:relative;z-index:1;margin-top:70px;}
+.cinfo h3{font-family:var(--font-d);font-size:clamp(2.5rem,5vw,4.5rem);letter-spacing:2px;margin-bottom:22px;line-height:.95;}
+.cinfo h3 em{color:var(--accent);font-style:normal;}
+.cii{display:flex;align-items:center;gap:18px;margin-bottom:26px;color:rgba(255,255,255,.65);font-size:.95rem;}
+.cii svg{width:20px;height:20px;stroke:var(--accent);fill:none;stroke-width:1.5;flex-shrink:0;}
+.fg{position:relative;margin-bottom:36px;}
+.fg input,.fg textarea,.fg select{width:100%;padding:14px 18px;background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.07);color:#fff;font-family:var(--font-b);font-size:.95rem;outline:none;border-radius:0;transition:border .3s,background .3s;}
+.fg input:focus,.fg textarea:focus,.fg select:focus{background:rgba(255,255,255,.04);border-color:rgba(0,200,255,.3);}
+.fg textarea{resize:vertical;min-height:120px;}
+.fg select{appearance:none;}
+.fg select option{background:#0c0c10;color:#fff;}
+.fg label{display:block;font-family:var(--font-h);font-size:.75rem;letter-spacing:3px;color:var(--muted);text-transform:uppercase;margin-bottom:10px;}
+.fline{position:absolute;bottom:0;left:0;width:0;height:1.5px;background:var(--accent);transition:width .4s var(--ease);box-shadow:0 0 8px var(--accent);}
+.fg input:focus~.fline,.fg textarea:focus~.fline,.fg select:focus~.fline{width:100%;}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+.fbtn{padding:15px 44px;background:var(--accent);color:#000;font-family:var(--font-h);font-size:.95rem;letter-spacing:3px;text-transform:uppercase;border:none;transition:.3s;position:relative;overflow:hidden;font-weight:600;cursor:pointer;}
+.fbtn::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.25),transparent);transform:translateX(-100%);transition:transform .55s;}
+.fbtn:hover{box-shadow:0 0 30px rgba(0,200,255,.35);}.fbtn:hover::after{transform:translateX(100%);}
+
+/* FOOTER */
+footer{background:var(--bg2);border-top:1px solid var(--border);padding:78px 64px 38px;}
+.ftop{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:56px;margin-bottom:56px;}
+.flo{font-family:var(--font-d);font-size:2.4rem;letter-spacing:6px;margin-bottom:14px;}
+.flo em{color:var(--accent);font-style:normal;}
+.ftag{color:var(--muted);font-size:.88rem;line-height:1.75;margin-bottom:22px;}
+.fsoc{display:flex;gap:12px;}
+.fsi{width:36px;height:36px;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;transition:border-color .3s,background .3s;text-decoration:none;}
+.fsi:hover{border-color:var(--accent);background:rgba(0,200,255,.08);}
+.fsi svg{width:15px;height:15px;stroke:#fff;fill:none;stroke-width:1.5;}
+.fcol h4{font-family:var(--font-h);font-size:.72rem;letter-spacing:4px;color:var(--accent);text-transform:uppercase;margin-bottom:22px;}
+.fcol ul{list-style:none;display:flex;flex-direction:column;gap:11px;}
+.fcol ul li a{color:var(--muted);text-decoration:none;font-size:.88rem;transition:color .3s;}
+.fcol ul li a:hover{color:#fff;}
+.fbot{border-top:1px solid var(--border);padding-top:22px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;}
+.fc{color:var(--muted);font-size:.78rem;letter-spacing:1px;}
+.fleg{display:flex;gap:22px;}
+.fleg a{color:var(--muted);font-size:.78rem;text-decoration:none;transition:color .3s;}
+.fleg a:hover{color:#fff;}
+
+/* REVEAL */
+.rv{opacity:0;transform:translateY(36px);transition:opacity .9s var(--ease),transform .9s var(--ease);}
+.rv.vis{opacity:1;transform:translateY(0);}
+.rvl{opacity:0;transform:translateX(-32px);transition:opacity .9s var(--ease),transform .9s var(--ease);}
+.rvl.vis{opacity:1;transform:translateX(0);}
+.d1{transition-delay:.1s;}.d2{transition-delay:.2s;}.d3{transition-delay:.3s;}
+.d4{transition-delay:.4s;}.d5{transition-delay:.5s;}.d6{transition-delay:.6s;}
+
+/* RESPONSIVE */
+@media(max-width:1100px){
+  .statg{grid-template-columns:repeat(2,1fr);}
+  .psteps{grid-template-columns:repeat(2,1fr);gap:36px;}
+  .psteps::before{display:none;}
+  .tgrid{grid-template-columns:repeat(2,1fr);}
+  .ftop{grid-template-columns:1fr 1fr;}
+  
+  /* FIXED RESPONSIVE GRID HEIGHTS */
+  .ggrid{grid-template-columns:1fr 1fr;grid-template-rows:320px 320px 320px;}
+  .gi:first-child{grid-row:span 1;}
+  
+  .cgrid{grid-template-columns:1fr;}
+}
+@media(max-width:768px){
+  nav{padding:20px 22px;}nav.sc{padding:14px 22px;}
+  .nlinks,.ncta{display:none;}.hbg{display:flex;}.mob{display:flex;}
+  section{padding:80px 22px;}
+  #stats{padding:56px 22px;}
+  .statg{grid-template-columns:repeat(2,1fr);}
+  .psteps,.tgrid{grid-template-columns:1fr;}
+  .ftop{grid-template-columns:1fr;}
+  footer{padding:56px 22px 28px;}
+  .ha{flex-direction:column;align-items:center;}
+  .sgrid{grid-template-columns:1fr;}
+  
+  /* FIXED RESPONSIVE GRID HEIGHTS FOR MOBILE */
+  .ggrid{grid-template-columns:1fr;grid-template-rows:repeat(5, 300px);}
+  
+  .frow{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<div id="cd"></div><div id="cr"></div>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="ld-word">RESTORE</div>
+  <div class="ld-bar"></div>
+  <div class="ld-pct" id="lpct">LOADING...</div>
+</div>
+
+<!-- NAV -->
+<nav id="nb">
+  <a href="#" class="nl">RE<em>S</em>TORE</a>
+  <div class="nlinks">
+    <a href="#services">Services</a>
+    <a href="#process">Process</a>
+    <a href="#gallery">Gallery</a>
+    <a href="#testimonials">Reviews</a>
+    <a href="#contact" class="ncta"><span>Book Now</span></a>
+  </div>
+  <div class="hbg" id="hbg"><b></b><b></b><b></b></div>
+</nav>
+<div class="mob" id="mob">
+  <a href="#services" class="ml">Services</a>
+  <a href="#process" class="ml">Process</a>
+  <a href="#gallery" class="ml">Gallery</a>
+  <a href="#testimonials" class="ml">Reviews</a>
+  <a href="#contact" class="ml">Book Now</a>
+</div>
+
+<!-- HERO -->
+<section id="hero">
+  <!-- VIDEO BACKGROUND WITH HIGHLY RELIABLE DIRECT LINK -->
+  <video autoplay muted loop playsinline class="hbg-video" poster="https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=1920&q=80">
+    <!-- Using a universally reliable demo video for fallback to guarantee it works. -->
+    <source src="https://cdn.coverr.co/videos/coverr-a-mechanic-repairing-a-car-2868/1080p.mp4" type="video/mp4">
+  </video>
+  
+  <div class="hg"></div><div class="hv"></div><div class="hbot"></div>
+  <div class="hcon">
+    <div class="heb"><div class="hel"></div><span class="het">&#x1F1E8;&#x1F1F4; Colombian Craftsmanship · Oregon City, OR</span><div class="hel"></div></div>
+    <h1 class="ht">
+      <span class="ln"><s>YOUR CAR</s></span>
+      <span class="ln"><s>DESERVES</s></span>
+      <span class="ln"><s>PERFECTION</s></span>
+    </h1>
+    <p class="hs">Premium autobody repair, paint correction, and dent removal. Every panel. Every detail. Every time.</p>
+    <div class="ha">
+      <a href="#contact" class="bp">Get Free Quote</a>
+      <a href="#gallery" class="bs">See Our Work</a>
+    </div>
+  </div>
+  <div class="hscr"><span>Scroll</span><div class="scrl"></div></div>
+</section>
+
+<!-- MARQUEE -->
+<div class="mq">
+  <div class="mqt" id="mqt">
+    <div class="mqi">Paint Correction<span class="dt"></span></div>
+    <div class="mqi">Ceramic Coating<span class="dt"></span></div>
+    <div class="mqi">Dent Removal<span class="dt"></span></div>
+    <div class="mqi">Full Respray<span class="dt"></span></div>
+    <div class="mqi">PPF Installation<span class="dt"></span></div>
+    <div class="mqi">Interior Detailing<span class="dt"></span></div>
+    <div class="mqi">Scratch Removal<span class="dt"></span></div>
+    <div class="mqi">Body Restoration<span class="dt"></span></div>
+    <div class="mqi">Paint Correction<span class="dt"></span></div>
+    <div class="mqi">Ceramic Coating<span class="dt"></span></div>
+    <div class="mqi">Dent Removal<span class="dt"></span></div>
+    <div class="mqi">Full Respray<span class="dt"></span></div>
+    <div class="mqi">PPF Installation<span class="dt"></span></div>
+    <div class="mqi">Interior Detailing<span class="dt"></span></div>
+    <div class="mqi">Scratch Removal<span class="dt"></span></div>
+    <div class="mqi">Body Restoration<span class="dt"></span></div>
+  </div>
+</div>
+
+<!-- SERVICES -->
+<section id="services">
+  <div class="stag rv"><div class="stagl"></div><span class="stagt">What We Do</span></div>
+  <h2 class="stitle rv">OUR<br>SERVICES</h2>
+  <div class="sgrid">
+    <div class="sc rv d1"><span class="scn">01</span>
+      <div class="sic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg></div>
+      <div class="sname">Paint Correction</div>
+      <p class="sdesc">Multi-stage machine polishing to eliminate swirl marks, scratches, and oxidation. We restore clarity and depth to factory-fresh — or better.</p>
+      <a href="#contact" class="slink">Learn More <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
+    </div>
+    <div class="sc rv d2"><span class="scn">02</span>
+      <div class="sic"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+      <div class="sname">Ceramic Coating</div>
+      <p class="sdesc">Nano-ceramic protection forming a permanent hydrophobic bond. Your paint sealed against UV, chemicals, and environmental contaminants for years.</p>
+      <a href="#contact" class="slink">Learn More <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
+    </div>
+    <div class="sc rv d3"><span class="scn">03</span>
+      <div class="sic"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></div>
+      <div class="sname">AutoBody Repair</div>
+      <p class="sdesc">Collision damage restoration with OEM precision. Structural integrity and aesthetics returned to factory standards — invisibly and flawlessly.</p>
+      <a href="#contact" class="slink">Learn More <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
+    </div>
+    <div class="sc rv d4"><span class="scn">04</span>
+      <div class="sic"><svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+      <div class="sname">Full Body Respray</div>
+      <p class="sdesc">Complete colour-change or restoration resprays in a climate-controlled booth using premium automotive coatings for a flawless, lasting finish.</p>
+      <a href="#contact" class="slink">Learn More <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
+    </div>
+    <div class="sc rv d5"><span class="scn">05</span>
+      <div class="sic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg></div>
+      <div class="sname">Paintless Dent Repair</div>
+      <p class="sdesc">Specialist PDR techniques that massage dents and dings back to original form — without touching your factory paint or original finish.</p>
+      <a href="#contact" class="slink">Learn More <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
+    </div>
+    <div class="sc rv d6"><span class="scn">06</span>
+      <div class="sic"><svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg></div>
+      <div class="sname">PPF Installation</div>
+      <p class="sdesc">Self-healing Paint Protection Film applied with precision-cut templates. Invisible armour against stone chips, road debris, and minor abrasions.</p>
+      <a href="#contact" class="slink">Learn More <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<section id="stats">
+  <div class="statg">
+    <div class="sti rv"><div class="stn" data-t="500">0</div><div class="stl">Vehicles Restored</div></div>
+    <div class="sti rv d2"><div class="stn" data-t="8">0</div><div class="stl">Years Experience</div></div>
+    <div class="sti rv d3"><div class="stn" data-t="100">0</div><div class="stl">% Satisfaction</div></div>
+    <div class="sti rv d4"><div class="stn" data-t="5">0</div><div class="stl">Star Rated Shop</div></div>
+  </div>
+</section>
+
+<!-- PROCESS -->
+<section id="process">
+  <div class="ph">
+    <div>
+      <div class="stag rv"><div class="stagl"></div><span class="stagt">How It Works</span></div>
+      <h2 class="stitle rv">THE<br>PROCESS</h2>
+    </div>
+    <p class="ssub rv">From first inspection to final delivery — every step is handled with meticulous care and full transparency.</p>
+  </div>
+  <div class="psteps">
+    <div class="ps rv d1">
+      <div class="pci"><span class="pnum">01</span></div>
+      <div class="ptitle">Inspection</div>
+      <p class="pdesc">Paint depth readings and full defect mapping under specialist lighting. We document everything before touching the car.</p>
+    </div>
+    <div class="ps rv d2">
+      <div class="pci"><span class="pnum">02</span></div>
+      <div class="ptitle">Decontamination</div>
+      <p class="pdesc">Chemical decontamination, clay bar, and iron fallout removal to create a perfectly clean surface ready for correction.</p>
+    </div>
+    <div class="ps rv d3">
+      <div class="pci"><span class="pnum">03</span></div>
+      <div class="ptitle">Correction</div>
+      <p class="pdesc">Multi-stage machine polishing using precision pads and compounds matched to your specific paint type and hardness.</p>
+    </div>
+    <div class="ps rv d4">
+      <div class="pci"><span class="pnum">04</span></div>
+      <div class="ptitle">Protection</div>
+      <p class="pdesc">Application of your chosen protection — ceramic coating, PPF, or premium wax — to lock in the results long-term.</p>
+    </div>
+  </div>
+</section>
+
+<!-- GALLERY -->
+<section id="gallery" style="padding-bottom:0;">
+  <div class="stag rv"><div class="stagl"></div><span class="stagt">Portfolio</span></div>
+  <h2 class="stitle rv">THE<br>RESULTS</h2>
+</section>
+<div class="ggrid">
+  <div class="gi">
+    <div class="gib g1"></div>
+    <div class="gov"></div>
+    <div class="ginf"><div class="gt">Paint Correction</div><div class="gtt">Lamborghini Hurac&aacute;n &mdash; Nero</div></div>
+  </div>
+  <div class="gi"><div class="gib g2"></div><div class="gov"></div><div class="ginf"><div class="gt">Full Respray</div><div class="gtt">Porsche 911 &mdash; Midnight Blue</div></div></div>
+  <div class="gi"><div class="gib g3"></div><div class="gov"></div><div class="ginf"><div class="gt">Ceramic Coating</div><div class="gtt">Ferrari Roma &mdash; Rosso</div></div></div>
+  <div class="gi"><div class="gib g4"></div><div class="gov"></div><div class="ginf"><div class="gt">PPF + Ceramic</div><div class="gtt">BMW M4 &mdash; Frozen White</div></div></div>
+  <div class="gi"><div class="gib g5"></div><div class="gov"></div><div class="ginf"><div class="gt">Dent Removal</div><div class="gtt">Mercedes AMG GT &mdash; Selenite</div></div></div>
+</div>
+
+<!-- TESTIMONIALS -->
+<section id="testimonials">
+  <div class="stag rv"><div class="stagl"></div><span class="stagt">Client Reviews</span></div>
+  <h2 class="stitle rv">WHAT THEY<br>SAY</h2>
+  <div class="tgrid">
+    <div class="tc rv d1">
+      <div class="tst"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div>
+      <p class="ttxt">"My 911 looked better than the day I collected it from the dealer. The attention to detail is absolutely second to none — every panel was perfect."</p>
+      <div class="tau"><div class="tav">MR</div><div><div class="tan">Marcus R.</div><div class="tav2">Porsche 911 GT3 Owner</div></div></div>
+    </div>
+    <div class="tc rv d2">
+      <div class="tst"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div>
+      <p class="ttxt">"The ceramic coating on my Hurac&aacute;n is phenomenal. Six months later water still beads like day one. Restore is the only shop I'll ever trust with my cars."</p>
+      <div class="tau"><div class="tav">JL</div><div><div class="tan">James L.</div><div class="tav2">Lamborghini Hurac&aacute;n Owner</div></div></div>
+    </div>
+    <div class="tc rv d3">
+      <div class="tst"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div>
+      <p class="ttxt">"Professional from first call to delivery. The respray on my M4 is immaculate — zero orange peel and a colour match that's indistinguishable from factory. Worth every cent."</p>
+      <div class="tau"><div class="tav">SK</div><div><div class="tan">Sarah K.</div><div class="tav2">BMW M4 Competition Owner</div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="cbg"></div>
+  <div class="stag rv"><div class="stagl"></div><span class="stagt">Get In Touch</span></div>
+  <h2 class="stitle rv">BOOK YOUR<br><em style="color:var(--accent);font-style:normal;">INSPECTION</em></h2>
+  <div class="cgrid">
+    <div class="cinfo rv">
+      <h3>LET'S<br><em>RESTORE</em><br>YOUR RIDE.</h3>
+      <div class="cii"><svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>Oregon City, OR — Est. 2016</div>
+      <div class="cii"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.43 2 2 0 0 1 3.6 1.27h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.91a16 16 0 0 0 6 6l.92-.92a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>(503) 555-0192</div>
+      <div class="cii"><svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>hello@restoreautobody.com</div>
+      <div class="cii"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Mon–Fri: 8am–6pm &nbsp;|&nbsp; Sat: 9am–3pm</div>
+    </div>
+    <form class="rv d2" onsubmit="return false;">
+      <div class="frow">
+        <div class="fg"><label>First Name</label><input type="text" required><div class="fline"></div></div>
+        <div class="fg"><label>Last Name</label><input type="text" required><div class="fline"></div></div>
+      </div>
+      <div class="fg"><label>Email Address</label><input type="email" required><div class="fline"></div></div>
+      <div class="fg"><label>Phone Number</label><input type="tel"><div class="fline"></div></div>
+      <div class="fg">
+        <label>Service Required</label>
+        <select><option value="">Select a service...</option><option>Paint Correction</option><option>Ceramic Coating</option><option>AutoBody Repair</option><option>Paintless Dent Repair</option><option>Full Respray</option><option>PPF Installation</option><option>Interior Detailing</option></select>
+        <div class="fline"></div>
+      </div>
+      <div class="fg"><label>Tell Us About Your Car</label><textarea required></textarea><div class="fline"></div></div>
+      <button class="fbtn" type="submit">Send Message &rarr;</button>
+    </form>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="ftop">
+    <div>
+      <div class="flo">RE<em>S</em>TORE</div>
+      <p class="ftag">Premium automotive paint correction and body restoration. Where precision meets passion — Oregon City, OR.</p>
+      <div class="fsoc">
+        <a href="#" class="fsi"><svg viewBox="0 0 24 24"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></a>
+        <a href="#" class="fsi"><svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg></a>
+        <a href="#" class="fsi"><svg viewBox="0 0 24 24"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.95-1.96C18.88 4 12 4 12 4s-6.88 0-8.59.46a2.78 2.78 0 0 0-1.95 1.96A29 29 0 0 0 1 12a29 29 0 0 0 .46 5.58A2.78 2.78 0 0 0 3.41 19.6C5.12 20 12 20 12 20s6.88 0 8.59-.46a2.78 2.78 0 0 0 1.95-1.95A29 29 0 0 0 23 12a29 29 0 0 0-.46-5.58z"/><polygon points="9.75 15.02 15.5 12 9.75 8.98 9.75 15.02"/></svg></a>
+      </div>
+    </div>
+    <div class="fcol"><h4>Services</h4><ul><li><a href="#">Paint Correction</a></li><li><a href="#">Ceramic Coating</a></li><li><a href="#">PPF Installation</a></li><li><a href="#">Dent Removal</a></li><li><a href="#">Full Respray</a></li></ul></div>
+    <div class="fcol"><h4>Company</h4><ul><li><a href="#">About Us</a></li><li><a href="#">Our Process</a></li><li><a href="#">Gallery</a></li><li><a href="#">Reviews</a></li><li><a href="#">Careers</a></li></ul></div>
+    <div class="fcol"><h4>Contact</h4><ul><li><a href="#">Oregon City, OR</a></li><li><a href="tel:5035550192">(503) 555-0192</a></li><li><a href="#">hello@restoreautobody.com</a></li><li><a href="#">Mon–Fri: 8am–6pm</a></li><li><a href="#">Sat: 9am–3pm</a></li></ul></div>
+  </div>
+  <div class="fbot">
+    <span class="fc">&copy; 2025 RESTORE AutoBody. All rights reserved.</span>
+    <div class="fleg"><a href="#">Privacy Policy</a><a href="#">Terms</a></div>
+  </div>
+</footer>
+
+<script>
+// CURSOR
+const cd=document.getElementById('cd'),cr=document.getElementById('cr');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cd.style.left=mx+'px';cd.style.top=my+'px';});
+(function lr(){rx+=(mx-rx)*.1;ry+=(my-ry)*.1;cr.style.left=rx+'px';cr.style.top=ry+'px';requestAnimationFrame(lr);})();
+document.querySelectorAll('a,button,.sc,.gi,.tc').forEach(el=>{
+  el.addEventListener('mouseenter',()=>document.body.classList.add('hov'));
+  el.addEventListener('mouseleave',()=>document.body.classList.remove('hov'));
+});
+
+// LOADER
+let p=0;const lp=document.getElementById('lpct');
+const lt=setInterval(()=>{p+=Math.random()*14;if(p>=100){p=100;clearInterval(lt);}lp.textContent=Math.floor(p)+'%';},90);
+window.addEventListener('load',()=>{setTimeout(()=>document.getElementById('loader').classList.add('out'),2300);});
+
+// NAV
+const nb=document.getElementById('nb');
+window.addEventListener('scroll',()=>nb.classList.toggle('sc',scrollY>60));
+const hbg=document.getElementById('hbg'),mob=document.getElementById('mob');
+hbg.addEventListener('click',()=>{
+  hbg.classList.toggle('on');mob.classList.toggle('on');
+  mob.style.display=mob.style.display==='flex'?'none':'flex';
+});
+document.querySelectorAll('.ml').forEach(l=>l.addEventListener('click',()=>{hbg.classList.remove('on');mob.classList.remove('on');mob.style.display='none';}));
+
+// REVEAL
+const obs=new IntersectionObserver(en=>{en.forEach(e=>{if(e.isIntersecting){e.target.classList.add('vis');obs.unobserve(e.target);}});},{threshold:.1});
+document.querySelectorAll('.rv,.rvl').forEach(el=>obs.observe(el));
+
+// COUNTERS
+const co=new IntersectionObserver(en=>{en.forEach(e=>{
+  if(!e.isIntersecting)return;
+  const el=e.target,t=+el.dataset.t;
+  let s=0;const dur=1700;
+  const step=dt=>{s+=dt;const pg=Math.min(s/dur,1),ez=1-Math.pow(1-pg,4);
+    el.textContent=Math.floor(ez*t)+(t===100?'%':t===5?'★':'+')+( t===5?'':'' );
+    if(pg<1)requestAnimationFrame(step);else el.textContent=t+(t===100?'%':t===5?'★':'+');};
+  requestAnimationFrame(step);co.unobserve(el);
+});},{threshold:.5});
+document.querySelectorAll('.stn[data-t]').forEach(c=>co.observe(c));
+</script>
+</body>
+</html>
